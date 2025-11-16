@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pac-Tablas - Juego de Multiplicaciones</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧮</text></svg>">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: white;
+            min-height: 100vh;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            max-width: 850px;
+            gap: 15px;
+            justify-content: center;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .game-area {
+            position: relative;
+        }
+
+        #gameCanvas {
+            background-color: #000;
+            border: 4px solid #FFD700;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+            width: 400px;
+            height: 400px;
+            touch-action: none;
+        }
+
+        .hud {
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            padding: 15px;
+            width: 320px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+            border: 2px solid #00BFFF;
+        }
+
+        h1 {
+            color: #FFD700;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 22px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .operation-container {
+            background: linear-gradient(135deg, #FF512F, #DD2476);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            margin: 12px 0;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        #pregunta {
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .instructions {
+            background: rgba(0, 100, 0, 0.7);
+            padding: 10px;
+            border-radius: 6px;
+            margin: 12px 0;
+            font-size: 14px;
+            text-align: center;
+            border-left: 4px solid #00FF00;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin: 12px 0;
+        }
+
+        .stat {
+            background: rgba(30, 30, 100, 0.8);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .stat strong {
+            color: #FFD700;
+        }
+
+        .progress-container {
+            background: rgba(50, 50, 150, 0.8);
+            padding: 8px;
+            border-radius: 6px;
+            margin: 12px 0;
+        }
+
+        .progress-bar {
+            height: 16px;
+            background: #333;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00C9FF, #92FE9D);
+            width: 0%;
+            transition: width 0.5s;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin: 12px 0;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        select, button {
+            width: 100%;
+            padding: 6px;
+            border-radius: 6px;
+            border: none;
+            font-size: 12px;
+        }
+
+        select {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        button {
+            background: linear-gradient(135deg, #FF512F, #DD2476);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-top: 8px;
+            grid-column: span 2;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+        }
+
+        .small {
+            font-size: 11px;
+            opacity: 0.8;
+            line-height: 1.4;
+            margin-top: 8px;
+        }
+
+        a {
+            color: #00BFFF;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 8px;
+            max-width: 800px;
+            font-size: 11px;
+        }
+
+        .celebration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            display: none;
+        }
+
+        .celebration h2 {
+            font-size: 40px;
+            color: #FFD700;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+            margin-bottom: 20px;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .celebration p {
+            font-size: 16px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .celebration button {
+            width: auto;
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        /* Instrucciones para móvil */
+        .mobile-instructions {
+            display: none;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px;
+            border-radius: 6px;
+            margin: 8px 0;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        @media (max-width: 850px) {
+            .container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .hud {
+                width: 100%;
+                max-width: 400px;
+            }
+            
+            .mobile-instructions {
+                display: block;
+            }
+        }
+
+        @media (max-width: 450px) {
+            #gameCanvas {
+                width: 350px;
+                height: 350px;
+            }
+            
+            h1 {
+                font-size: 20px;
+            }
+            
+            .hud {
+                padding: 12px;
+            }
+        }
+
+        @media (max-height: 700px) {
+            body {
+                padding: 8px;
+            }
+            
+            .container {
+                margin-bottom: 5px;
+            }
+            
+            #gameCanvas {
+                width: 350px;
+                height: 350px;
+            }
+            
+            .hud {
+                padding: 10px;
+            }
+            
+            footer {
+                margin-top: 5px;
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="game-area">
+            <canvas id="gameCanvas" width="400" height="400"></canvas>
+            <div class="mobile-instructions">
+                💡 Toca en cualquier lugar para mover al personaje (sigue los caminos)
+            </div>
+        </div>
+        
+        <div class="hud">
+            <h1>Pac-Tablas — Juego de Multiplicaciones</h1>
+            
+            <div class="operation-container">
+                <div>RESUELVE:</div>
+                <div id="pregunta">3 × 4</div>
+            </div>
+            
+            <div class="instructions">
+                ¡Encuentra el camino a la respuesta correcta esquivando a los fantasmas!
+            </div>
+            
+            <div class="stats">
+                <div class="stat">
+                    <span>Tabla:</span>
+                    <strong id="tablaLabel">3</strong>
+                </div>
+                
+                <div class="stat">
+                    <span>Puntaje:</span>
+                    <strong id="score">0</strong>
+                </div>
+                
+                <div class="stat">
+                    <span>Vidas:</span>
+                    <strong id="vidas">3</strong>
+                </div>
+                
+                <div class="stat">
+                    <span>Respuestas:</span>
+                    <strong id="correctCount">0/5</strong>
+                </div>
+            </div>
+            
+            <div class="progress-container">
+                <div>Progreso hacia la victoria:</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <div>
+                    <label for="vel">Velocidad:</label>
+                    <select id="vel">
+                        <option value="1">Normal</option>
+                        <option value="1.25">Rápido</option>
+                        <option value="0.85">Lento</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label for="tablaSelect">Tabla:</label>
+                    <select id="tablaSelect">
+                        <option value="2">Tabla 2</option>
+                        <option selected value="3">Tabla 3</option>
+                        <option value="4">Tabla 4</option>
+                        <option value="5">Tabla 5</option>
+                        <option value="6">Tabla 6</option>
+                        <option value="7">Tabla 7</option>
+                        <option value="8">Tabla 8</option>
+                        <option value="9">Tabla 9</option>
+                        <option value="10">Tabla 10</option>
+                    </select>
+                </div>
+                
+                <button id="startBtn">Iniciar / Reiniciar</button>
+            </div>
+            
+            <div class="small">
+                Mover: flechas o WASD. Encuentra el camino correcto esquivando fantasmas.
+            </div>
+            
+            <div class="small" style="margin-top:6px">
+                Contacto: <a href="https://instagram.com/yachay.li" target="_blank">@yachay.li</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="celebration" id="celebration">
+        <h2>¡FELICITACIONES!</h2>
+        <p>Has completado 5 respuestas correctas</p>
+        <p>¡Eres un genio de las tablas de multiplicar!</p>
+        <button id="continueBtn">Continuar jugando</button>
+    </div>
+
+    <footer>
+        Creado por <strong>Yachay</strong> — Acceso libre con fines educativos — Licencia CC BY-NC-SA 4.0.<br>
+        Contacto: <a href="https://instagram.com/yachay.li" target="_blank">@yachay.li</a>
+    </footer>
+
+    <script>
+        // Configuración del juego
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const tileSize = 20;
+        const cols = 20;
+        const rows = 20;
+        
+        // Elementos del DOM
+        const preguntaElement = document.getElementById('pregunta');
+        const scoreElement = document.getElementById('score');
+        const vidasElement = document.getElementById('vidas');
+        const tablaLabelElement = document.getElementById('tablaLabel');
+        const correctCountElement = document.getElementById('correctCount');
+        const progressFillElement = document.getElementById('progressFill');
+        const celebrationElement = document.getElementById('celebration');
+        const continueBtn = document.getElementById('continueBtn');
+        const startBtn = document.getElementById('startBtn');
+        const tablaSelect = document.getElementById('tablaSelect');
+        const velSelect = document.getElementById('vel');
+        
+        // Estado del juego
+        let gameState = {
+            running: false,
+            score: 0,
+            vidas: 3,
+            correctAnswers: 0,
+            tabla: 3,
+            multiplicador: 4,
+            player: {
+                x: 2 * tileSize,
+                y: 2 * tileSize,
+                size: tileSize / 2 - 2,
+                speed: 3,
+                dir: { x: 0, y: 0 },
+                mouthAngle: 0.2,
+                mouthDirection: 1
+            },
+            ghosts: [],
+            answers: [],
+            walls: [],
+            dots: [],
+            keys: {},
+            // Nuevas variables para control táctil con pathfinding
+            targetTile: null,
+            currentPath: [],
+            isMovingToTarget: false,
+            exactTarget: { x: 0, y: 0 }
+        };
+
+        // Velocidad base del jugador (sin modificadores)
+        const basePlayerSpeed = 3;
+        
+        // Prevenir comportamiento por defecto de teclas
+        function preventDefaultKeys(e) {
+            if(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'w', 'a', 's', 'd'].includes(e.key)) {
+                e.preventDefault();
+            }
+        }
+        
+        // Inicializar el juego
+        function initGame() {
+            gameState.running = true;
+            gameState.score = 0;
+            gameState.vidas = 3;
+            gameState.correctAnswers = 0;
+            gameState.tabla = parseInt(tablaSelect.value);
+            gameState.multiplicador = Math.floor(Math.random() * 10) + 1;
+            
+            // Posición inicial del jugador - RESETEAR VELOCIDAD
+            gameState.player.x = 2 * tileSize;
+            gameState.player.y = 2 * tileSize;
+            gameState.player.speed = basePlayerSpeed; // Resetear a velocidad base
+            gameState.player.dir = { x: 1, y: 0 };
+            
+            // Resetear controles táctiles
+            gameState.targetTile = null;
+            gameState.currentPath = [];
+            gameState.isMovingToTarget = false;
+            
+            // Generar laberinto
+            generateMaze();
+            
+            // Crear fantasmas
+            createGhosts();
+            
+            // Crear respuestas
+            createAnswers();
+            
+            // Crear puntos en los caminos
+            createDots();
+            
+            // Actualizar HUD
+            updateHUD();
+            updateProgress();
+            
+            // Ocultar celebración si está visible
+            celebrationElement.style.display = 'none';
+        }
+        
+        // Generar laberinto
+        function generateMaze() {
+            gameState.walls = [];
+            gameState.answers = [];
+            
+            // Bordes del laberinto
+            for (let x = 0; x < cols; x++) {
+                gameState.walls.push({x, y: 0});
+                gameState.walls.push({x, y: rows - 1});
+            }
+            for (let y = 0; y < rows; y++) {
+                gameState.walls.push({x: 0, y});
+                gameState.walls.push({x: cols - 1, y});
+            }
+            
+            // Paredes internas
+            for (let i = 0; i < 15; i++) {
+                const x = Math.floor(Math.random() * (cols - 4)) + 2;
+                const y = Math.floor(Math.random() * (rows - 4)) + 2;
+                const length = Math.floor(Math.random() * 3) + 2;
+                const horizontal = Math.random() > 0.5;
+                
+                for (let j = 0; j < length; j++) {
+                    if (horizontal) {
+                        if (x + j < cols - 1) gameState.walls.push({x: x + j, y});
+                    } else {
+                        if (y + j < rows - 1) gameState.walls.push({x, y: y + j});
+                    }
+                }
+            }
+            
+            // Asegurar que haya caminos amplios
+            for (let i = 0; i < 8; i++) {
+                const x = Math.floor(Math.random() * (cols - 4)) + 2;
+                const y = Math.floor(Math.random() * (rows - 4)) + 2;
+                gameState.walls = gameState.walls.filter(w => !(w.x === x && w.y === y));
+            }
+        }
+        
+        // Crear puntos en los caminos
+        function createDots() {
+            gameState.dots = [];
+            
+            for (let y = 1; y < rows - 1; y++) {
+                for (let x = 1; x < cols - 1; x++) {
+                    // Solo poner puntos en caminos (no en paredes)
+                    if (!gameState.walls.some(w => w.x === x && w.y === y)) {
+                        gameState.dots.push({
+                            x: x * tileSize + tileSize/2,
+                            y: y * tileSize + tileSize/2,
+                            collected: false
+                        });
+                    }
+                }
+            }
+        }
+        
+        // Crear respuestas
+        function createAnswers() {
+            gameState.answers = [];
+            const correctAnswer = gameState.tabla * gameState.multiplicador;
+            
+            // Crear respuesta correcta
+            let validPosition = false;
+            let answerX, answerY;
+            
+            while (!validPosition) {
+                answerX = Math.floor(Math.random() * (cols - 4)) + 2;
+                answerY = Math.floor(Math.random() * (rows - 4)) + 2;
+                
+                // Verificar que no esté en una pared
+                validPosition = !gameState.walls.some(w => w.x === answerX && w.y === answerY);
+                
+                // Verificar que no esté demasiado cerca del jugador
+                const distToPlayer = Math.sqrt(
+                    Math.pow(answerX - gameState.player.x/tileSize, 2) + 
+                    Math.pow(answerY - gameState.player.y/tileSize, 2)
+                );
+                if (distToPlayer < 4) validPosition = false;
+            }
+            
+            gameState.answers.push({
+                x: answerX,
+                y: answerY,
+                value: correctAnswer,
+                isCorrect: true
+            });
+            
+            // Crear respuestas incorrectas
+            for (let i = 0; i < 3; i++) {
+                validPosition = false;
+                
+                while (!validPosition) {
+                    answerX = Math.floor(Math.random() * (cols - 4)) + 2;
+                    answerY = Math.floor(Math.random() * (rows - 4)) + 2;
+                    
+                    // Verificar que no esté en una pared
+                    validPosition = !gameState.walls.some(w => w.x === answerX && w.y === answerY);
+                    
+                    // Verificar que no esté demasiado cerca de otra respuesta
+                    const tooClose = gameState.answers.some(a => 
+                        Math.abs(a.x - answerX) < 3 && Math.abs(a.y - answerY) < 3
+                    );
+                    if (tooClose) validPosition = false;
+                }
+                
+                let wrongValue;
+                do {
+                    wrongValue = correctAnswer + Math.floor(Math.random() * 8) - 4;
+                } while (wrongValue === correctAnswer || wrongValue <= 0);
+                
+                gameState.answers.push({
+                    x: answerX,
+                    y: answerY,
+                    value: wrongValue,
+                    isCorrect: false
+                });
+            }
+        }
+        
+        // Crear fantasmas
+        function createGhosts() {
+            gameState.ghosts = [];
+            const colors = ['#FF0000', '#FFB8FF', '#00FFFF'];
+            
+            for (let i = 0; i < 3; i++) {
+                let validPosition = false;
+                let ghostX, ghostY;
+                
+                while (!validPosition) {
+                    ghostX = Math.floor(Math.random() * (cols - 4)) + 2;
+                    ghostY = Math.floor(Math.random() * (rows - 4)) + 2;
+                    
+                    // Verificar que no esté en una pared
+                    validPosition = !gameState.walls.some(w => w.x === ghostX && w.y === ghostY);
+                    
+                    // Verificar que no esté demasiado cerca del jugador
+                    const distToPlayer = Math.sqrt(
+                        Math.pow(ghostX - gameState.player.x/tileSize, 2) + 
+                        Math.pow(ghostY - gameState.player.y/tileSize, 2)
+                    );
+                    if (distToPlayer < 4) validPosition = false;
+                    
+                    // Verificar que no esté demasiado cerca de otros fantasmas
+                    const tooCloseToGhost = gameState.ghosts.some(g => 
+                        Math.abs(g.x/tileSize - ghostX) < 3 && Math.abs(g.y/tileSize - ghostY) < 3
+                    );
+                    if (tooCloseToGhost) validPosition = false;
+                }
+                
+                gameState.ghosts.push({
+                    x: ghostX * tileSize,
+                    y: ghostY * tileSize,
+                    size: tileSize / 2 - 2,
+                    color: colors[i],
+                    speed: 0.6 + Math.random() * 0.3,
+                    dirX: Math.random() > 0.5 ? 1 : -1,
+                    dirY: Math.random() > 0.5 ? 1 : -1,
+                    changeDirectionTimer: 0
+                });
+            }
+        }
+        
+        // Actualizar HUD
+        function updateHUD() {
+            preguntaElement.textContent = `${gameState.tabla} × ${gameState.multiplicador}`;
+            tablaLabelElement.textContent = gameState.tabla;
+            scoreElement.textContent = gameState.score;
+            vidasElement.textContent = gameState.vidas;
+            correctCountElement.textContent = `${gameState.correctAnswers}/5`;
+        }
+        
+        // Actualizar progreso
+        function updateProgress() {
+            const progress = (gameState.correctAnswers / 5) * 100;
+            progressFillElement.style.width = `${progress}%`;
+            
+            if (gameState.correctAnswers >= 5) {
+                showCelebration();
+            }
+        }
+        
+        // Mostrar celebración
+        function showCelebration() {
+            celebrationElement.style.display = 'flex';
+            gameState.running = false;
+        }
+
+        // Algoritmo mejorado de pathfinding que llega exactamente al objetivo
+        function findPathToTarget(startX, startY, targetX, targetY) {
+            const startTileX = Math.floor(startX / tileSize);
+            const startTileY = Math.floor(startY / tileSize);
+            const targetTileX = Math.floor(targetX / tileSize);
+            const targetTileY = Math.floor(targetY / tileSize);
+            
+            // Si el objetivo está en una celda caminable, usar pathfinding normal
+            if (!gameState.walls.some(w => w.x === targetTileX && w.y === targetTileY)) {
+                return findPath(startTileX, startTileY, targetTileX, targetTileY);
+            }
+            
+            // Si el objetivo está en una pared, buscar celdas adyacentes caminables
+            const adjacentTiles = [];
+            const directions = [
+                {dx: 0, dy: -1}, // arriba
+                {dx: 1, dy: 0},  // derecha
+                {dx: 0, dy: 1},  // abajo
+                {dx: -1, dy: 0}  // izquierda
+            ];
+            
+            for (const dir of directions) {
+                const adjX = targetTileX + dir.dx;
+                const adjY = targetTileY + dir.dy;
+                
+                if (adjX >= 0 && adjX < cols && adjY >= 0 && adjY < rows &&
+                    !gameState.walls.some(w => w.x === adjX && w.y === adjY)) {
+                    adjacentTiles.push({x: adjX, y: adjY});
+                }
+            }
+            
+            // Encontrar la celda adyacente más cercana al punto de toque original
+            let bestTile = null;
+            let minDistance = Infinity;
+            
+            for (const tile of adjacentTiles) {
+                const tileCenterX = tile.x * tileSize + tileSize / 2;
+                const tileCenterY = tile.y * tileSize + tileSize / 2;
+                const distance = Math.sqrt(
+                    Math.pow(tileCenterX - targetX, 2) + 
+                    Math.pow(tileCenterY - targetY, 2)
+                );
+                
+                if (distance < minDistance) {
+                    minDistance = distance;
+                    bestTile = tile;
+                }
+            }
+            
+            if (bestTile) {
+                return findPath(startTileX, startTileY, bestTile.x, bestTile.y);
+            }
+            
+            return []; // No se encontró camino
+        }
+
+        // Algoritmo simple de pathfinding (BFS)
+        function findPath(startTileX, startTileY, targetTileX, targetTileY) {
+            // BFS simple
+            const queue = [{x: startTileX, y: startTileY, path: []}];
+            const visited = new Set();
+            visited.add(`${startTileX},${startTileY}`);
+            
+            const directions = [
+                {dx: 0, dy: -1}, // arriba
+                {dx: 1, dy: 0},  // derecha
+                {dx: 0, dy: 1},  // abajo
+                {dx: -1, dy: 0}  // izquierda
+            ];
+            
+            while (queue.length > 0) {
+                const current = queue.shift();
+                
+                // Si llegamos al objetivo
+                if (current.x === targetTileX && current.y === targetTileY) {
+                    return current.path;
+                }
+                
+                // Explorar vecinos
+                for (const dir of directions) {
+                    const newX = current.x + dir.dx;
+                    const newY = current.y + dir.dy;
+                    const key = `${newX},${newY}`;
+                    
+                    // Verificar si es una posición válida y no visitada
+                    if (newX >= 0 && newX < cols && newY >= 0 && newY < rows &&
+                        !gameState.walls.some(w => w.x === newX && w.y === newY) &&
+                        !visited.has(key)) {
+                        
+                        visited.add(key);
+                        queue.push({
+                            x: newX,
+                            y: newY,
+                            path: [...current.path, {x: newX, y: newY}]
+                        });
+                    }
+                }
+            }
+            
+            return []; // No se encontró camino
+        }
+
+        // Mover jugador siguiendo el camino
+        function followPath() {
+            if (gameState.currentPath.length === 0) {
+                gameState.isMovingToTarget = false;
+                return;
+            }
+            
+            const nextTile = gameState.currentPath[0];
+            const targetX = nextTile.x * tileSize + tileSize / 2;
+            const targetY = nextTile.y * tileSize + tileSize / 2;
+            
+            const dx = targetX - gameState.player.x;
+            const dy = targetY - gameState.player.y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            
+            const speedMultiplier = parseFloat(velSelect.value) || 1;
+            const currentSpeed = basePlayerSpeed * speedMultiplier;
+            
+            if (distance > 2) {
+                // Normalizar dirección
+                const dirX = dx / distance;
+                const dirY = dy / distance;
+                
+                // Calcular nueva posición
+                const newX = gameState.player.x + dirX * currentSpeed;
+                const newY = gameState.player.y + dirY * currentSpeed;
+                
+                // Verificar colisión
+                if (!checkWallCollision(newX, newY)) {
+                    gameState.player.x = newX;
+                    gameState.player.y = newY;
+                    gameState.player.dir = { x: dirX, y: dirY };
+                }
+            } else {
+                // Llegamos al siguiente tile, removerlo del camino
+                gameState.currentPath.shift();
+                
+                // Si es el último tile, movemos al jugador exactamente al centro
+                if (gameState.currentPath.length === 0) {
+                    gameState.player.x = targetX;
+                    gameState.player.y = targetY;
+                }
+            }
+        }
+        
+        // Dibujar el juego
+        function draw() {
+            // Fondo
+            ctx.fillStyle = '#001122';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Dibujar caminos
+            ctx.fillStyle = '#1a2a6c';
+            for (let y = 0; y < rows; y++) {
+                for (let x = 0; x < cols; x++) {
+                    if (!gameState.walls.some(w => w.x === x && w.y === y)) {
+                        ctx.fillRect(x * tileSize, y * tileSize, tileSize, tileSize);
+                    }
+                }
+            }
+            
+            // Dibujar puntos
+            ctx.fillStyle = '#FFFFFF';
+            gameState.dots.forEach(dot => {
+                if (!dot.collected) {
+                    ctx.beginPath();
+                    ctx.arc(dot.x, dot.y, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+            
+            // Dibujar paredes
+            ctx.fillStyle = '#0a1a4c';
+            gameState.walls.forEach(wall => {
+                ctx.fillRect(wall.x * tileSize, wall.y * tileSize, tileSize, tileSize);
+            });
+            
+            // Dibujar respuestas
+            gameState.answers.forEach(answer => {
+                const x = answer.x * tileSize;
+                const y = answer.y * tileSize;
+                
+                // Respuesta
+                ctx.fillStyle = answer.isCorrect ? '#2a8a2a' : '#8a2a2a';
+                ctx.fillRect(x + 2, y + 2, tileSize - 4, tileSize - 4);
+                
+                // Número
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = 'bold 10px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(answer.value, x + tileSize/2, y + tileSize/2);
+            });
+            
+            // Dibujar fantasmas
+            gameState.ghosts.forEach(ghost => {
+                ctx.fillStyle = ghost.color;
+                ctx.beginPath();
+                ctx.arc(ghost.x, ghost.y, ghost.size, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Ojos
+                ctx.fillStyle = '#FFFFFF';
+                ctx.beginPath();
+                ctx.arc(ghost.x - 3, ghost.y - 3, 2, 0, Math.PI * 2);
+                ctx.arc(ghost.x + 3, ghost.y - 3, 2, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.fillStyle = '#0000FF';
+                ctx.beginPath();
+                ctx.arc(ghost.x - 3, ghost.y - 3, 1, 0, Math.PI * 2);
+                ctx.arc(ghost.x + 3, ghost.y - 3, 1, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            
+            // Dibujar jugador (Pac-Man)
+            drawPacman();
+        }
+        
+        // Dibujar Pac-Man
+        function drawPacman() {
+            const angle = Math.atan2(gameState.player.dir.y, gameState.player.dir.x);
+            const mouthOpen = gameState.player.mouthAngle;
+            
+            ctx.save();
+            ctx.translate(gameState.player.x, gameState.player.y);
+            ctx.rotate(angle);
+            
+            ctx.fillStyle = '#FFFF00';
+            ctx.beginPath();
+            ctx.arc(0, 0, gameState.player.size, mouthOpen, Math.PI * 2 - mouthOpen);
+            ctx.lineTo(0, 0);
+            ctx.closePath();
+            ctx.fill();
+            
+            // Ojo
+            ctx.fillStyle = '#000000';
+            ctx.beginPath();
+            ctx.arc(2, -4, 2, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.restore();
+        }
+
+        // Detectar colisión con paredes mejorada
+        function checkWallCollision(newX, newY) {
+            // Verificar las 4 esquinas del jugador
+            const corners = [
+                { x: newX - gameState.player.size, y: newY - gameState.player.size }, // esquina superior izquierda
+                { x: newX + gameState.player.size, y: newY - gameState.player.size }, // esquina superior derecha
+                { x: newX - gameState.player.size, y: newY + gameState.player.size }, // esquina inferior izquierda
+                { x: newX + gameState.player.size, y: newY + gameState.player.size }  // esquina inferior derecha
+            ];
+            
+            for (const corner of corners) {
+                const tileX = Math.floor(corner.x / tileSize);
+                const tileY = Math.floor(corner.y / tileSize);
+                
+                if (gameState.walls.some(w => w.x === tileX && w.y === tileY)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        
+        // Actualizar el juego
+        function update() {
+            if (!gameState.running) return;
+            
+            // Animación de la boca de Pac-Man
+            gameState.player.mouthAngle += 0.05 * gameState.player.mouthDirection;
+            if (gameState.player.mouthAngle > 0.5 || gameState.player.mouthAngle < 0.1) {
+                gameState.player.mouthDirection *= -1;
+            }
+            
+            // Movimiento del jugador - SISTEMA MEJORADO
+            const speedMultiplier = parseFloat(velSelect.value) || 1;
+            const currentSpeed = basePlayerSpeed * speedMultiplier;
+            
+            // Control por teclado (para computadora)
+            if (!gameState.isMovingToTarget) {
+                let newX = gameState.player.x;
+                let newY = gameState.player.y;
+                
+                if (gameState.keys['ArrowUp'] || gameState.keys['w']) {
+                    newY -= currentSpeed;
+                    gameState.player.dir = { x: 0, y: -1 };
+                }
+                if (gameState.keys['ArrowDown'] || gameState.keys['s']) {
+                    newY += currentSpeed;
+                    gameState.player.dir = { x: 0, y: 1 };
+                }
+                if (gameState.keys['ArrowLeft'] || gameState.keys['a']) {
+                    newX -= currentSpeed;
+                    gameState.player.dir = { x: -1, y: 0 };
+                }
+                if (gameState.keys['ArrowRight'] || gameState.keys['d']) {
+                    newX += currentSpeed;
+                    gameState.player.dir = { x: 1, y: 0 };
+                }
+                
+                // Verificar colisión con paredes antes de mover
+                if (!checkWallCollision(newX, newY)) {
+                    gameState.player.x = newX;
+                    gameState.player.y = newY;
+                    
+                    // Limitar al área del juego
+                    gameState.player.x = Math.max(gameState.player.size, Math.min(canvas.width - gameState.player.size, gameState.player.x));
+                    gameState.player.y = Math.max(gameState.player.size, Math.min(canvas.height - gameState.player.size, gameState.player.y));
+                }
+            } else {
+                // Control por pathfinding (para móvil)
+                followPath();
+            }
+            
+            // Recolectar puntos
+            gameState.dots.forEach(dot => {
+                if (!dot.collected) {
+                    const distance = Math.sqrt(
+                        Math.pow(dot.x - gameState.player.x, 2) + 
+                        Math.pow(dot.y - gameState.player.y, 2)
+                    );
+                    
+                    if (distance < gameState.player.size) {
+                        dot.collected = true;
+                        gameState.score += 5;
+                        updateHUD();
+                    }
+                }
+            });
+            
+            // Detectar colisión con respuestas
+            gameState.answers.forEach(answer => {
+                const answerCenterX = answer.x * tileSize + tileSize/2;
+                const answerCenterY = answer.y * tileSize + tileSize/2;
+                const distance = Math.sqrt(
+                    Math.pow(answerCenterX - gameState.player.x, 2) + 
+                    Math.pow(answerCenterY - gameState.player.y, 2)
+                );
+                
+                if (distance < tileSize/2) {
+                    if (answer.isCorrect) {
+                        // Respuesta correcta
+                        gameState.score += 100;
+                        gameState.correctAnswers++;
+                        updateProgress();
+                        
+                        // Nueva pregunta
+                        gameState.tabla = parseInt(tablaSelect.value);
+                        gameState.multiplicador = Math.floor(Math.random() * 10) + 1;
+                        createAnswers();
+                    } else {
+                        // Respuesta incorrecta
+                        gameState.vidas--;
+                        if (gameState.vidas <= 0) {
+                            alert('¡Game Over! Puntaje final: ' + gameState.score);
+                            gameState.running = false;
+                        } else {
+                            // Reposicionar jugador - RESETEAR VELOCIDAD
+                            gameState.player.x = 2 * tileSize;
+                            gameState.player.y = 2 * tileSize;
+                            gameState.player.speed = basePlayerSpeed;
+                            gameState.isMovingToTarget = false;
+                            gameState.currentPath = [];
+                        }
+                    }
+                    
+                    updateHUD();
+                }
+            });
+            
+            // Actualizar fantasmas
+            gameState.ghosts.forEach(ghost => {
+                // Cambiar dirección ocasionalmente
+                ghost.changeDirectionTimer--;
+                if (ghost.changeDirectionTimer <= 0) {
+                    ghost.dirX = Math.random() > 0.5 ? 1 : -1;
+                    ghost.dirY = Math.random() > 0.5 ? 1 : -1;
+                    ghost.changeDirectionTimer = 60 + Math.floor(Math.random() * 60);
+                }
+                
+                // Mover fantasma
+                ghost.x += ghost.dirX * ghost.speed;
+                ghost.y += ghost.dirY * ghost.speed;
+                
+                // Rebotar en paredes
+                const ghostTileX = Math.floor(ghost.x / tileSize);
+                const ghostTileY = Math.floor(ghost.y / tileSize);
+                
+                if (gameState.walls.some(w => w.x === ghostTileX && w.y === ghostTileY)) {
+                    ghost.dirX *= -1;
+                    ghost.dirY *= -1;
+                    ghost.x += ghost.dirX * ghost.speed * 2;
+                    ghost.y += ghost.dirY * ghost.speed * 2;
+                }
+                
+                // Mantener dentro del área de juego
+                ghost.x = Math.max(ghost.size, Math.min(canvas.width - ghost.size, ghost.x));
+                ghost.y = Math.max(ghost.size, Math.min(canvas.height - ghost.size, ghost.y));
+                
+                // Detectar colisión con el jugador
+                const ghostDistance = Math.sqrt(
+                    Math.pow(ghost.x - gameState.player.x, 2) + 
+                    Math.pow(ghost.y - gameState.player.y, 2)
+                );
+                
+                if (ghostDistance < ghost.size + gameState.player.size) {
+                    gameState.vidas--;
+                    if (gameState.vidas <= 0) {
+                        alert('¡Game Over! Puntaje final: ' + gameState.score);
+                        gameState.running = false;
+                    } else {
+                        // Reposicionar jugador - RESETEAR VELOCIDAD
+                        gameState.player.x = 2 * tileSize;
+                        gameState.player.y = 2 * tileSize;
+                        gameState.player.speed = basePlayerSpeed;
+                        gameState.isMovingToTarget = false;
+                        gameState.currentPath = [];
+                    }
+                    updateHUD();
+                }
+            });
+            
+            draw();
+        }
+        
+        // Event listeners para teclado
+        window.addEventListener('keydown', (e) => {
+            gameState.keys[e.key] = true;
+            preventDefaultKeys(e);
+        });
+        
+        window.addEventListener('keyup', (e) => {
+            gameState.keys[e.key] = false;
+            preventDefaultKeys(e);
+        });
+
+        // Event listeners para controles táctiles con pathfinding mejorado
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            const rect = canvas.getBoundingClientRect();
+            const touch = e.touches[0];
+            
+            const touchX = touch.clientX - rect.left;
+            const touchY = touch.clientY - rect.top;
+            
+            // Guardar el objetivo exacto
+            gameState.exactTarget = { x: touchX, y: touchY };
+            
+            // Encontrar camino mejorado
+            const path = findPathToTarget(gameState.player.x, gameState.player.y, touchX, touchY);
+            
+            if (path.length > 0) {
+                gameState.currentPath = path;
+                gameState.isMovingToTarget = true;
+            }
+        });
+
+        // Cancelar movimiento si se toca una pared
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+        });
+
+        canvas.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            // No hacemos nada, el movimiento continúa hasta llegar al destino
+        });
+
+        canvas.addEventListener('touchcancel', (e) => {
+            e.preventDefault();
+            // No hacemos nada, el movimiento continúa hasta llegar al destino
+        });
+        
+        // Otros event listeners
+        startBtn.addEventListener('click', initGame);
+        
+        continueBtn.addEventListener('click', () => {
+            celebrationElement.style.display = 'none';
+            gameState.running = true;
+        });
+        
+        tablaSelect.addEventListener('change', () => {
+            if (gameState.running) {
+                gameState.tabla = parseInt(tablaSelect.value);
+                gameState.multiplicador = Math.floor(Math.random() * 10) + 1;
+                createAnswers();
+                updateHUD();
+            }
+        });
+        
+        // Bucle del juego
+        function gameLoop() {
+            update();
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // Iniciar bucle del juego
+        gameLoop();
+        
+        // Dibujar pantalla inicial
+        draw();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '14px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('Presiona "Iniciar / Reiniciar" para jugar', canvas.width/2, canvas.height/2);
+    </script>
+</body>
+</html>
