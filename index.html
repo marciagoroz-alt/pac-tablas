@@ -876,20 +876,20 @@
             });
             
             // Dibujar respuestas
-            gameState.answers.forEach(answer => {
-                const x = answer.x * tileSize;
-                const y = answer.y * tileSize;
-                
-                // Respuesta
-                ctx.fillStyle = answer.isCorrect ? '#2a8a2a' : '#8a2a2a';
-                ctx.fillRect(x + 2, y + 2, tileSize - 4, tileSize - 4);
-                
-                // Número
-                ctx.fillStyle = '#FFFFFF';
-                ctx.font = 'bold 10px Arial';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText(answer.value, x + tileSize/2, y + tileSize/2);
+gameState.answers.forEach(answer => {
+    const x = answer.x * tileSize;
+    const y = answer.y * tileSize;
+    
+    // Respuesta - TODAS DEL MISMO COLOR
+    ctx.fillStyle = '#8a2a2a';  // Azul para todas
+    ctx.fillRect(x + 2, y + 2, tileSize - 4, tileSize - 4);
+    
+    // Número
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 10px Arial';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(answer.value, x + tileSize/2, y + tileSize/2);
             });
             
             // Dibujar fantasmas
